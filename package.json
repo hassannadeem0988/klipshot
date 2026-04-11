@@ -34,7 +34,7 @@
     "dist": "electron-builder"
   },
   "dependencies": {
-    "chrome-remote-interface": "^0.33.0",
+    "chrome-remote-interface": "^0.34.0",
     "electron-store": "^8.1.0",
     "electron-updater": "^6.1.0",
     "ico-endec": "^0.1.6",
