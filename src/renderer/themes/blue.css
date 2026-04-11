@@ -1,0 +1,21 @@
+[data-theme="blue"] {
+  --bg-primary: #0A0A2E;
+  --bg-surface: #0F1445;
+  --bg-surface-hover: #1A2060;
+  --border-color: #1E2A6A;
+  --text-primary: #F0F0FF;
+  --text-muted: #8888CC;
+  --accent-violet: #3B82F6;
+  --accent-violet-hover: #60A5FA;
+  --accent-teal: #00CFFF;
+  --accent-cyan: #00CFFF;
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --overlay-bg: rgba(0, 0, 0, 0.5);
+  --status-bar-bg: #060620;
+  --input-bg: #1A2060;
+  --btn-secondary-bg: transparent;
+  --btn-secondary-border: #1E2A6A;
+  --scrollbar-track: #0F1445;
+  --scrollbar-thumb: #2A3A7A;
+  --selection-bg: rgba(59, 130, 246, 0.15);
+}

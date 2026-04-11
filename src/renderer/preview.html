@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <title>Capture Preview - Klipshot</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #080812;
+      color: #F0F0FF;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .titlebar {
+      height: 40px;
+      background: #0F0F1E;
+      border-bottom: 1px solid #1E1E3A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      -webkit-app-region: drag;
+    }
+
+    .titlebar-title {
+      font-size: 13px;
+      color: #8E8EA9;
+    }
+
+    .titlebar-controls {
+      display: flex;
+      gap: 8px;
+      -webkit-app-region: no-drag;
+    }
+
+    .titlebar-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: #8E8EA9;
+      cursor: pointer;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .titlebar-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #F0F0FF;
+    }
+
+    /* Annotation Toolbar */
+    .annotation-toolbar {
+      height: 60px;
+      background: #0F0F1E;
+      border-bottom: 1px solid #1E1E3A;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 16px;
+    }
+
+    .tool-group {
+      display: flex;
+      gap: 8px;
+      padding-right: 16px;
+      border-right: 1px solid #1E1E3A;
+    }
+
+    .tool-group:last-child {
+      border-right: none;
+    }
+
+    .tool-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      color: #8E8EA9;
+      cursor: pointer;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #F0F0FF;
+    }
+
+    .tool-btn.active {
+      background: #4A3AE8;
+      color: white;
+    }
+
+    .tool-settings {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .setting-label {
+      font-size: 10px;
+      color: #8E8EA9;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .setting-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider {
+      width: 100px;
+      height: 4px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1E1E3A;
+      border-radius: 2px;
+      outline: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      background: #4A3AE8;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      background: #4A3AE8;
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+    }
+
+    .slider-value {
+      font-size: 12px;
+      color: #F0F0FF;
+      min-width: 30px;
+      text-align: right;
+    }
+
+    .color-picker {
+      width: 32px;
+      height: 32px;
+      border: 2px solid #1E1E3A;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .color-picker:hover {
+      border-color: #4A3AE8;
+    }
+
+    .preview-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      background: #080812;
+      position: relative;
+    }
+
+    #canvasContainer {
+      position: relative;
+      display: inline-block;
+    }
+
+    #previewImage {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    #annotationCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      cursor: crosshair;
+    }
+
+    .info-bar {
+      height: 60px;
+      background: #0F0F1E;
+      border-top: 1px solid #1E1E3A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+
+    .info-text {
+      font-size: 13px;
+      color: #8E8EA9;
+    }
+
+    .info-text strong {
+      color: #F0F0FF;
+      font-weight: 500;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      background: #4A3AE8;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5A4AF8;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #1E1E3A;
+      color: #F0F0FF;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-success {
+      background: #00D4AA;
+      color: #080812;
+    }
+
+    .btn-success:hover {
+      background: #00E4BA;
+    }
+
+    .loading {
+      text-align: center;
+      color: #8E8EA9;
+    }
+  </style>
+</head>
+<body>
+  <div class="titlebar">
+    <div class="titlebar-title">Capture Preview</div>
+    <div class="titlebar-controls">
+      <button class="titlebar-btn" id="closeBtn" title="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Annotation Toolbar -->
+  <div class="annotation-toolbar">
+    <div class="tool-group">
+      <button class="tool-btn" id="penTool" title="Pen (P)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+          <path d="M2 2l7.586 7.586"></path>
+        </svg>
+      </button>
+      <button class="tool-btn" id="highlighterTool" title="Highlighter (H)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 11l3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+      </button>
+      <button class="tool-btn" id="eraserTool" title="Eraser (E)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 20H7L3 16l10-10 7 7-4 4"></path>
+          <path d="M10 10l4 4"></path>
+        </svg>
+      </button>
+      <button class="tool-btn" id="textTool" title="Text (T)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="4 7 4 4 20 4 20 7"></polyline>
+          <line x1="9" y1="20" x2="15" y2="20"></line>
+          <line x1="12" y1="4" x2="12" y2="20"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="tool-settings">
+      <div class="setting-group">
+        <div class="setting-label">Size</div>
+        <div class="setting-control">
+          <input type="range" class="slider" id="sizeSlider" min="1" max="50" value="3">
+          <span class="slider-value" id="sizeValue">3</span>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">Opacity</div>
+        <div class="setting-control">
+          <input type="range" class="slider" id="opacitySlider" min="10" max="100" value="100">
+          <span class="slider-value" id="opacityValue">100</span>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">Color</div>
+        <input type="color" class="color-picker" id="colorPicker" value="#FF0000">
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-container">
+    <div id="canvasContainer">
+      <img id="previewImage" alt="Captured screenshot">
+      <canvas id="annotationCanvas"></canvas>
+    </div>
+  </div>
+
+  <div class="info-bar">
+    <div class="info-text">
+      <strong id="dimensions">0 x 0</strong> • <span id="format">PNG</span>
+    </div>
+    <div class="action-buttons">
+      <button class="btn btn-secondary" id="newCaptureBtn">New Capture (Ctrl+N)</button>
+      <button class="btn btn-secondary" id="copyBtn">Copy (Ctrl+C)</button>
+      <button class="btn btn-success" id="saveBtn">Save (Ctrl+S)</button>
+    </div>
+  </div>
+
+  <script src="preview.js"></script>
+</body>
+</html>

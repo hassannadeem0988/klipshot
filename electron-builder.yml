@@ -1,0 +1,73 @@
+appId: com.klipshot.app
+productName: Klipshot
+copyright: Copyright © 2026 Klipshot. All rights reserved.
+
+directories:
+  output: build
+  buildResources: build
+
+win:
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+  icon: src/renderer/assets/logo/logo-ico.ico
+  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
+  
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Klipshot
+  license: LICENSE.txt
+  installerIcon: src/renderer/assets/logo/logo-ico.ico
+  uninstallerIcon: src/renderer/assets/logo/logo-ico.ico
+  installerHeaderIcon: src/renderer/assets/logo/logo-ico.ico
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  menuCategory: true
+  displayLanguageSelector: false
+  installerLanguages: [en_US]
+  warningsAsErrors: false
+  perMachine: false
+  include: build/installer.nsh
+
+portable:
+  artifactName: ${productName}-Portable-${version}-${arch}.${ext}
+
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  icon: src/renderer/assets/logo/logo-icns.icns
+  category: public.app-category.productivity
+  darkModeSupport: true
+  artifactName: ${productName}-${version}-${arch}.${ext}
+
+dmg:
+  title: ${productName} ${version}
+  icon: src/renderer/assets/logo/logo-icns.icns
+  background: build/dmg-background.png
+  window:
+    width: 540
+    height: 380
+  contents:
+    - x: 140
+      y: 180
+      type: file
+    - x: 400
+      y: 180
+      type: link
+      path: /Applications
+
+linux:
+  target: [AppImage, deb, rpm]
+  icon: src/renderer/assets/logo/
+  category: Utility
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  desktop:
+    Name: Klipshot
+    Comment: Screenshot & Image Toolkit
+    Categories: Utility;Graphics;
+    Keywords: screenshot;capture;image;editor;

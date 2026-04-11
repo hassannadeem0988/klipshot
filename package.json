@@ -1,0 +1,48 @@
+{
+  "name": "klipshot",
+  "version": "1.0.0",
+  "description": "Professional screenshot and image editing toolkit with powerful annotation tools",
+  "main": "src/main/index.js",
+  "author": {
+    "name": "Klipshot",
+    "email": "support@klipshot.app",
+    "url": "https://klipshot.app"
+  },
+  "homepage": "https://klipshot.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/klipshot/klipshot.git"
+  },
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "keywords": [
+    "screenshot",
+    "screen capture",
+    "image editor",
+    "annotation",
+    "productivity",
+    "utility"
+  ],
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder --win",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux",
+    "build:all": "electron-builder -mwl",
+    "build:portable": "electron-builder --win portable",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "chrome-remote-interface": "^0.33.0",
+    "electron-store": "^8.1.0",
+    "electron-updater": "^6.1.0",
+    "ico-endec": "^0.1.6",
+    "jszip": "^3.10.1",
+    "png-to-ico": "^3.0.1"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.0"
+  }
+}

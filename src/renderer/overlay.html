@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Klipshot Overlay</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.35);
+      cursor: crosshair;
+      user-select: none;
+    }
+    .tooltip {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 15, 30, 0.95);
+      border: 1px solid rgba(30, 30, 58, 0.8);
+      border-radius: 8px;
+      padding: 10px 20px;
+      color: #F0F0FF;
+      font-family: system-ui, sans-serif;
+      font-size: 14px;
+      z-index: 1000;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .tooltip kbd {
+      background: rgba(74, 58, 232, 0.3);
+      border: 1px solid #4A3AE8;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 12px;
+      color: #00D4AA;
+    }
+    .selection-box {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border: 2px solid #00D4AA;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      display: none;
+      will-change: transform;
+    }
+    .selection-corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+    }
+    .selection-corner-tl {
+      top: -3px; left: -3px;
+      border-top: 3px solid #00D4AA;
+      border-left: 3px solid #00D4AA;
+    }
+    .selection-corner-tr {
+      top: -3px; right: -3px;
+      border-top: 3px solid #00D4AA;
+      border-right: 3px solid #00D4AA;
+    }
+    .selection-corner-bl {
+      bottom: -3px; left: -3px;
+      border-bottom: 3px solid #00D4AA;
+      border-left: 3px solid #00D4AA;
+    }
+    .selection-corner-br {
+      bottom: -3px; right: -3px;
+      border-bottom: 3px solid #00D4AA;
+      border-right: 3px solid #00D4AA;
+    }
+    .dimension-badge {
+      position: absolute;
+      bottom: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 15, 30, 0.95);
+      border: 1px solid rgba(30, 30, 58, 0.8);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-family: 'Consolas', monospace;
+      font-size: 13px;
+      color: #F0F0FF;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="tooltip">
+    Click &amp; drag to select area &bull; <kbd>Esc</kbd> to cancel
+  </div>
+  <div class="selection-box" id="selectionBox">
+    <div class="selection-corner selection-corner-tl"></div>
+    <div class="selection-corner selection-corner-tr"></div>
+    <div class="selection-corner selection-corner-bl"></div>
+    <div class="selection-corner selection-corner-br"></div>
+    <div class="dimension-badge" id="dimensionBadge">0 x 0</div>
+  </div>
+  <script>
+    // Wait for DOM
+    window.addEventListener('DOMContentLoaded', () => {
+      console.log('[Overlay HTML] DOM Content Loaded');
+      
+      try {
+        console.log('[Overlay HTML] Checking window.electron...');
+        
+        if (!window.electron) {
+          console.error('[Overlay HTML] CRITICAL: window.electron not found!');
+          return;
+        }
+        
+        console.log('[Overlay HTML] window.electron found successfully');
+        
+        let isSelecting = false;
+        let startX = 0, startY = 0;
+        let endX = 0, endY = 0;
+        let rafId = null;
+        
+        const box = document.getElementById('selectionBox');
+        const badge = document.getElementById('dimensionBadge');
+
+        if (!box || !badge) {
+          console.error('[Overlay HTML] CRITICAL: Elements not found!');
+          return;
+        }
+
+        document.body.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          isSelecting = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          endX = e.clientX;
+          endY = e.clientY;
+          box.style.display = 'block';
+          updateBox();
+        });
+
+        document.body.addEventListener('mousemove', (e) => {
+          if (!isSelecting) return;
+          endX = e.clientX;
+          endY = e.clientY;
+          
+          // Use requestAnimationFrame for smooth rendering
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(updateBox);
+        });
+
+        document.body.addEventListener('mouseup', (e) => {
+          if (!isSelecting) return;
+          isSelecting = false;
+          endX = e.clientX;
+          endY = e.clientY;
+
+          const w = Math.abs(endX - startX);
+          const h = Math.abs(endY - startY);
+
+          if (w > 10 && h > 10) {
+            const x = Math.min(startX, endX);
+            const y = Math.min(startY, endY);
+            window.electron.send('overlay-capture', { x, y, width: w, height: h });
+          } else {
+            box.style.display = 'none';
+          }
+        });
+
+        function updateBox() {
+          const left = Math.min(startX, endX);
+          const top = Math.min(startY, endY);
+          const w = Math.abs(endX - startX);
+          const h = Math.abs(endY - startY);
+          
+          // Use transform for better performance
+          box.style.transform = `translate(${left}px, ${top}px)`;
+          box.style.width = w + 'px';
+          box.style.height = h + 'px';
+          badge.textContent = Math.round(w) + ' x ' + Math.round(h);
+        }
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            window.electron.send('overlay-cancel');
+          }
+        });
+
+        window.electron.on('overlay-timeout', () => {
+          window.electron.send('overlay-cancel');
+        });
+
+        console.log('[Overlay HTML] Script loaded successfully');
+        
+      } catch (error) {
+        console.error('[Overlay HTML] Script error:', error);
+      }
+    });
+  </script>
+</body>
+</html>

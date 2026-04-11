@@ -1,0 +1,53 @@
+END USER LICENSE AGREEMENT (EULA)
+
+Klipshot - Screenshot & Image Toolkit
+Version 1.0.0
+Copyright © 2026 Klipshot. All rights reserved.
+
+PLEASE READ THIS LICENSE AGREEMENT CAREFULLY BEFORE USING THIS SOFTWARE.
+
+By installing, copying, or otherwise using Klipshot, you agree to be bound by the terms of this agreement. If you do not agree to the terms of this agreement, do not install or use this software.
+
+1. LICENSE GRANT
+Klipshot grants you a non-exclusive, non-transferable license to use this software for personal or commercial purposes.
+
+2. PERMITTED USE
+You may:
+- Install and use Klipshot on multiple devices
+- Capture screenshots and edit images
+- Use the software for personal or commercial projects
+- Share screenshots created with Klipshot
+
+3. RESTRICTIONS
+You may not:
+- Reverse engineer, decompile, or disassemble the software
+- Remove or alter any copyright notices
+- Distribute or sell copies of the software
+- Use the software for illegal purposes
+
+4. PRIVACY & DATA COLLECTION
+Klipshot respects your privacy:
+- All screenshots and images are stored locally on your device
+- No data is sent to external servers
+- No personal information is collected
+- No analytics or tracking is performed
+- Your captures remain completely private
+
+5. UPDATES
+Klipshot may automatically check for updates to provide you with the latest features and security improvements. You can disable this in settings.
+
+6. WARRANTY DISCLAIMER
+THIS SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+7. LIMITATION OF LIABILITY
+IN NO EVENT SHALL KLIPSHOT BE LIABLE FOR ANY SPECIAL, INCIDENTAL, INDIRECT, OR CONSEQUENTIAL DAMAGES WHATSOEVER ARISING OUT OF THE USE OF OR INABILITY TO USE THE SOFTWARE.
+
+8. TERMINATION
+This license is effective until terminated. Your rights under this license will terminate automatically without notice if you fail to comply with any term of this agreement.
+
+9. GOVERNING LAW
+This agreement shall be governed by and construed in accordance with applicable laws.
+
+By clicking "I Agree" or installing Klipshot, you acknowledge that you have read this agreement, understand it, and agree to be bound by its terms and conditions.
+
+For questions or support, visit: https://klipshot.app
