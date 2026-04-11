@@ -48,7 +48,6 @@ mac:
 dmg:
   title: ${productName} ${version}
   icon: src/renderer/assets/logo/logo-icns.icns
-  background: build/dmg-background.png
   window:
     width: 540
     height: 380
