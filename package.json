@@ -36,7 +36,7 @@
   "dependencies": {
     "chrome-remote-interface": "^0.33.0",
     "electron-store": "^8.1.0",
-    "electron-updater": "^6.1.0",
+    "electron-updater": "^6.8.9",
     "ico-endec": "^0.1.6",
     "jszip": "^3.10.1",
     "png-to-ico": "^3.0.1"
